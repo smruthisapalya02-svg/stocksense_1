@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Reorder & Expiry Alerts — StockSense{% endblock %}
+
+{% block header_title %}
+  <i class="fa-solid fa-triangle-exclamation"></i> Stock Reorder & Expiry Alert Center
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="header-intro">
+    <h2>Reorder Triggers & Shelf-Life Expiry Tracker</h2>
+    <p>Automated safety stock triggers when <code>Quantity &le; Reorder_Level</code> and timeline alerts for upcoming product expirations.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('inventory') }}" class="btn btn-primary">
+      <i class="fa-solid fa-dolly"></i> Restock Products
+    </a>
+  </div>
+</div>
+
+<!-- ============================================================
+     REORDER & EXPIRY KPI METRICS
+     ============================================================ -->
+{% set total_deficit = namespace(units=0, cost=0) %}
+{% for item in data.low_stock_items %}
+  {% set total_deficit.units = total_deficit.units + item.Deficit %}
+  {% set total_deficit.cost = total_deficit.cost + (item.Deficit * item.Unit_Price) %}
+{% endfor %}
+
+<div class="kpi-grid">
+  <div class="kpi-card danger">
+    <div class="kpi-top">
+      <span class="kpi-label">Low Stock Alerts</span>
+      <div class="kpi-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    </div>
+    <div class="kpi-value">{{ data.low_stock_count }}</div>
+    <div class="kpi-subtext">Products below safety threshold</div>
+  </div>
+
+  <div class="kpi-card warning">
+    <div class="kpi-top">
+      <span class="kpi-label">Restock Units Needed</span>
+      <div class="kpi-icon"><i class="fa-solid fa-arrow-down-short-wide"></i></div>
+    </div>
+    <div class="kpi-value">{{ "{:,}".format(total_deficit.units) }} <span style="font-size: 14px;">units</span></div>
+    <div class="kpi-subtext">Estimated Restock Cost: <strong>₹{{ "{:,.2f}".format(total_deficit.cost) }}</strong></div>
+  </div>
+
+  <div class="kpi-card info">
+    <div class="kpi-top">
+      <span class="kpi-label">Expiring in 60 Days</span>
+      <div class="kpi-icon"><i class="fa-solid fa-calendar-xmark"></i></div>
+    </div>
+    <div class="kpi-value">{{ data.expiring_soon_count }}</div>
+    <div class="kpi-subtext">Shelf life nearing expiry</div>
+  </div>
+
+  <div class="kpi-card success">
+    <div class="kpi-top">
+      <span class="kpi-label">Healthy Stock SKUs</span>
+      <div class="kpi-icon"><i class="fa-solid fa-shield-check"></i></div>
+    </div>
+    <div class="kpi-value">{{ data.in_stock_count }}</div>
+    <div class="kpi-subtext">Safe inventory levels</div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TABLE 1: LOW-STOCK REORDER QUEUE
+     ============================================================ -->
+<div class="content-card">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="fa-solid fa-fire" style="color: var(--danger);"></i>
+      Low-Stock Reorder Priority Queue ({{ data.low_stock_count }} Items Requiring Restock)
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Priority</th>
+          <th>Product ID</th>
+          <th>Product Name</th>
+          <th>Category</th>
+          <th>Supplier</th>
+          <th>Current Stock</th>
+          <th>Reorder Level</th>
+          <th>Deficit to Threshold</th>
+          <th>Bay</th>
+          <th>Restock Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if data.low_stock_items %}
+          {% for item in data.low_stock_items %}
+          {% set is_critical = item.Quantity <= (item.Reorder_Level * 0.5) %}
+          <tr>
+            <td>
+              {% if is_critical %}
+                <span class="badge badge-danger-pill"><i class="fa-solid fa-radiation"></i> Urgent</span>
+              {% else %}
+                <span class="badge badge-low-stock"><i class="fa-solid fa-triangle-exclamation"></i> Low</span>
+              {% endif %}
+            </td>
+            <td class="font-mono fw-bold">{{ item.Product_ID }}</td>
+            <td class="fw-bold">{{ item.Product_Name }}</td>
+            <td><span class="badge badge-info-pill">{{ item.Category }}</span></td>
+            <td>{{ item.Supplier }}</td>
+            <td>
+              <strong style="color: var(--danger); font-size: 14px;">{{ item.Quantity }}</strong>
+            </td>
+            <td>{{ item.Reorder_Level }} units</td>
+            <td>
+              <span style="font-weight: 600; color: var(--danger);">+{{ item.Deficit }} units</span>
+            </td>
+            <td>📍 {{ item.Warehouse_Location }}</td>
+            <td>
+              <a href="{{ url_for('inventory') }}" class="btn btn-sm btn-primary">
+                <i class="fa-solid fa-plus"></i> Restock
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="10" style="text-align: center; padding: 30px; color: var(--text-muted);">
+              <i class="fa-solid fa-circle-check" style="color: var(--success); font-size: 24px; display: block; margin-bottom: 8px;"></i>
+              All products are currently healthy and above their reorder thresholds!
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================================
+     TABLE 2: EXPIRY DATE MONITORING
+     ============================================================ -->
+<div class="content-card">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="fa-solid fa-hourglass-half" style="color: var(--warning);"></i>
+      Product Shelf Life & Expiration Audit
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Product ID</th>
+          <th>Product Name</th>
+          <th>Category</th>
+          <th>Units Affected</th>
+          <th>Expiry Date</th>
+          <th>Time Left</th>
+          <th>Location</th>
+          <th>Action Plan</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if data.expiring_items %}
+          {% for item in data.expiring_items %}
+          <tr>
+            <td class="font-mono fw-bold">{{ item.Product_ID }}</td>
+            <td class="fw-bold">{{ item.Product_Name }}</td>
+            <td><span class="badge badge-info-pill">{{ item.Category }}</span></td>
+            <td><strong>{{ item.Quantity }}</strong> units</td>
+            <td class="font-mono">{{ item.Expiry_Date }}</td>
+            <td>
+              {% if item.Days_Left < 0 %}
+                <span class="badge badge-danger-pill">Expired ({{ item.Days_Left|abs }} days ago)</span>
+              {% elif item.Days_Left <= 30 %}
+                <span class="badge badge-danger-pill">{{ item.Days_Left }} days left</span>
+              {% else %}
+                <span class="badge badge-low-stock">{{ item.Days_Left }} days left</span>
+              {% endif %}
+            </td>
+            <td>📍 {{ item.Warehouse_Location }}</td>
+            <td>
+              <a href="{{ url_for('inventory') }}" class="btn btn-sm btn-secondary">
+                <i class="fa-solid fa-arrow-right-arrow-left"></i> Clearance
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 30px; color: var(--text-muted);">
+              <i class="fa-solid fa-calendar-check" style="color: var(--success); font-size: 24px; display: block; margin-bottom: 8px;"></i>
+              No expired or immediate shelf-life risks detected in the current inventory batch.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

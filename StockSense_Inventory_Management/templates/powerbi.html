@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Power BI Analytics — StockSense{% endblock %}
+
+{% block header_title %}
+  <i class="fa-solid fa-chart-pie"></i> Power BI Business Intelligence Suite
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="header-intro">
+    <h2>Interactive Power BI Dashboard & Visual Analytics</h2>
+    <p>Live interactive Power BI report embedded seamlessly into the Flask application, connected directly to <code>inventory.csv</code>.</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-secondary" onclick="reloadFrame()">
+      <i class="fa-solid fa-arrows-rotate"></i> Reload Frame
+    </button>
+    <button class="btn btn-primary" onclick="toggleFullScreen()">
+      <i class="fa-solid fa-expand"></i> Full Screen
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================
+     REAL-TIME SYNC KPI STRIP
+     ============================================================ -->
+<div class="kpi-grid" style="margin-bottom: 20px;">
+  <div class="kpi-card primary">
+    <div class="kpi-top">
+      <span class="kpi-label">Audited SKUs</span>
+      <div class="kpi-icon"><i class="fa-solid fa-database"></i></div>
+    </div>
+    <div class="kpi-value">{{ "{:,}".format(data.total_records) }}</div>
+    <div class="kpi-subtext">Synced from CSV dataset</div>
+  </div>
+
+  <div class="kpi-card purple">
+    <div class="kpi-top">
+      <span class="kpi-label">Total Inventory Cost</span>
+      <div class="kpi-icon"><i class="fa-solid fa-vault"></i></div>
+    </div>
+    <div class="kpi-value">₹{{ "{:,.2f}".format(data.inventory_value) }}</div>
+    <div class="kpi-subtext">Live computed valuation</div>
+  </div>
+
+  <div class="kpi-card success">
+    <div class="kpi-top">
+      <span class="kpi-label">Projected Sales</span>
+      <div class="kpi-icon"><i class="fa-solid fa-chart-line"></i></div>
+    </div>
+    <div class="kpi-value">₹{{ "{:,.2f}".format(data.sales_value) }}</div>
+    <div class="kpi-subtext">Gross Margin: <strong>{{ "%.2f"|format(data.profit_margin) }}%</strong></div>
+  </div>
+
+  <div class="kpi-card info">
+    <div class="kpi-top">
+      <span class="kpi-label">BI Integration Mode</span>
+      <div class="kpi-icon"><i class="fa-solid fa-link"></i></div>
+    </div>
+    <div class="kpi-value" style="font-size: 18px; color: var(--success);"><i class="fa-solid fa-circle-check"></i> Connected</div>
+    <div class="kpi-subtext">Power BI Service Embed</div>
+  </div>
+</div>
+
+<!-- ============================================================
+     POWER BI IFRAME VIEWER CONTAINER
+     ============================================================ -->
+<div class="powerbi-wrapper" id="powerbiContainer">
+  <div class="powerbi-header">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <i class="fa-solid fa-chart-simple" style="color: #f59e0b; font-size: 18px;"></i>
+      <span style="font-weight: 700; font-size: 14px;">StockSense Power BI Report Player</span>
+      <span class="badge badge-in-stock" style="font-size: 11px;">Active Session</span>
+    </div>
+    <a href="{{ data.powerbi_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-secondary">
+      <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
+    </a>
+  </div>
+  
+  <iframe
+    id="powerbiIframe"
+    class="powerbi-frame"
+    src="{{ data.powerbi_url }}"
+    frameborder="0"
+    allowFullScreen="true"
+    title="Power BI Inventory Report">
+  </iframe>
+</div>
+
+<!-- ============================================================
+     COLLEGE VIVA / PROJECT PRESENTATION HELPER NOTE
+     ============================================================ -->
+<div class="content-card" style="margin-top: 24px;">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="fa-solid fa-graduation-cap" style="color: var(--primary);"></i>
+      Academic Project Demonstration Guide
+    </div>
+  </div>
+  <div class="card-body" style="font-size: 13.5px; color: var(--text-muted); line-height: 1.6;">
+    <p><strong>How this module works in your college project:</strong></p>
+    <ul style="margin-left: 20px; margin-top: 8px;">
+      <li>The report is built in Microsoft Power BI Desktop connected to <code>inventory.csv</code>.</li>
+      <li>It is published to the Power BI Cloud Service and embedded into this Flask web application using a secure iframe embed token.</li>
+      <li>Users can interact with cross-filtering, drill-through, and category slicing directly inside this portal.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function reloadFrame() {
+    const iframe = document.getElementById("powerbiIframe");
+    if (iframe) {
+      iframe.src = iframe.src;
+      showToast("info", "Refreshing", "Reloading Power BI session...");
+    }
+  }
+
+  function toggleFullScreen() {
+    const container = document.getElementById("powerbiContainer");
+    if (!document.fullscreenElement) {
+      container.requestFullscreen().catch(err => {
+        showToast("error", "Fullscreen Error", err.message);
+      });
+    } else {
+      document.exitFullscreen();
+    }
+  }
+</script>
+{% endblock %}

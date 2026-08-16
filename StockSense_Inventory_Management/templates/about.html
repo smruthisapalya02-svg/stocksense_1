@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}About Project — StockSense{% endblock %}
+
+{% block header_title %}
+  <i class="fa-solid fa-circle-info"></i> About Project & Technical Documentation
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="header-intro">
+    <h2>StockSense: Enterprise Inventory Management & Analytics System</h2>
+    <p>Comprehensive academic college capstone project documentation, technical architecture, and student profile.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('home') }}" class="btn btn-secondary">
+      <i class="fa-solid fa-house"></i> Home Hub
+    </a>
+  </div>
+</div>
+
+<!-- ============================================================
+     PROJECT SUMMARY OVERVIEW
+     ============================================================ -->
+<div class="content-card">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="fa-solid fa-bullseye" style="color: var(--primary);"></i>
+      Project Objective & Real-World Utility
+    </div>
+  </div>
+  <div class="card-body" style="font-size: 14px; color: var(--text-main); line-height: 1.7;">
+    <p>
+      <strong>StockSense</strong> is a full-stack Inventory Management and Business Intelligence system designed to streamline warehouse operations, eliminate stockouts, track vendor procurement metrics, and calculate profitability in real time.
+    </p>
+    <p style="margin-top: 10px; color: var(--text-muted);">
+      Traditional inventory record keeping using manual spreadsheets often leads to inaccurate stock levels, missed expiration dates, and poor visibility into supplier performance. StockSense bridges this gap by providing an intuitive web interface with live search, automated low-stock reorder thresholds, shelf-life monitoring, and interactive Power BI analytics.
+    </p>
+  </div>
+</div>
+
+<!-- ============================================================
+     TECHNOLOGY STACK GRID
+     ============================================================ -->
+<div class="charts-grid-3">
+  <!-- Python & Flask -->
+  <div class="content-card" style="margin-bottom: 0;">
+    <div class="card-body">
+      <div style="width: 44px; height: 44px; border-radius: 8px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px;">
+        <i class="fa-brands fa-python"></i>
+      </div>
+      <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 6px;">Python & Flask</h4>
+      <p style="font-size: 12.5px; color: var(--text-muted); line-height: 1.5;">
+        Lightweight, modular backend handling data parsing, live calculation of KPIs, RESTful CRUD endpoints, and route dispatching.
+      </p>
+    </div>
+  </div>
+
+  <!-- CSV Flat-File Engine -->
+  <div class="content-card" style="margin-bottom: 0;">
+    <div class="card-body">
+      <div style="width: 44px; height: 44px; border-radius: 8px; background: #ecfdf5; color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px;">
+        <i class="fa-solid fa-file-csv"></i>
+      </div>
+      <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 6px;">CSV Data Engine</h4>
+      <p style="font-size: 12.5px; color: var(--text-muted); line-height: 1.5;">
+        Persistent data storage using <code>inventory.csv</code>. All product additions, edits, deletions, and stock in/out directly sync to the file.
+      </p>
+    </div>
+  </div>
+
+  <!-- Power BI & Chart.js -->
+  <div class="content-card" style="margin-bottom: 0;">
+    <div class="card-body">
+      <div style="width: 44px; height: 44px; border-radius: 8px; background: #fffbeb; color: #f59e0b; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px;">
+        <i class="fa-solid fa-chart-pie"></i>
+      </div>
+      <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 6px;">Power BI & Chart.js</h4>
+      <p style="font-size: 12.5px; color: var(--text-muted); line-height: 1.5;">
+        Seamless integration of interactive BI dashboards, category spend breakdowns, stock health donuts, and spatial warehouse maps.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     KEY FUNCTIONAL MODULES LIST
+     ============================================================ -->
+<div class="content-card" style="margin-top: 24px;">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="fa-solid fa-list-check" style="color: var(--primary);"></i>
+      Key System Modules & Functional Capabilities
+    </div>
+  </div>
+  <div class="card-body">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+      <div style="background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid var(--border-color);">
+        <h5 style="font-size: 13.5px; font-weight: 700; color: var(--primary); margin-bottom: 4px;">1. Real-Time Inventory CRUD</h5>
+        <p style="font-size: 12px; color: var(--text-muted);">Add new SKUs, modify product attributes, delete records, and handle live stock receipt and dispatch.</p>
+      </div>
+
+      <div style="background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid var(--border-color);">
+        <h5 style="font-size: 13.5px; font-weight: 700; color: var(--primary); margin-bottom: 4px;">2. Automated Safety Alerts</h5>
+        <p style="font-size: 12px; color: var(--text-muted);">Triggers low-stock warnings when units fall below safety reorder levels and identifies expiring batches.</p>
+      </div>
+
+      <div style="background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid var(--border-color);">
+        <h5 style="font-size: 13.5px; font-weight: 700; color: var(--primary); margin-bottom: 4px;">3. Financial & Valuation Engine</h5>
+        <p style="font-size: 12px; color: var(--text-muted);">Instant computation of Total Cost Valuation, Potential Sales, Net Gross Profit, and category-level margins.</p>
+      </div>
+
+      <div style="background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid var(--border-color);">
+        <h5 style="font-size: 13.5px; font-weight: 700; color: var(--primary); margin-bottom: 4px;">4. Warehouse & Supply Chain Tracking</h5>
+        <p style="font-size: 12px; color: var(--text-muted);">Visualizes physical bay loads (A1-G2), vendor spend distribution, and SKU concentration per supplier.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     ACADEMIC STUDENT PROFILE CARD
+     ============================================================ -->
+<div class="content-card">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="fa-solid fa-graduation-cap" style="color: var(--primary);"></i>
+      Academic Project Submission Details
+    </div>
+  </div>
+  <div class="card-body">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; font-size: 13.5px;">
+      <div>
+        <div style="color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; font-weight: 600;">Project Title</div>
+        <div style="font-weight: 700; color: var(--text-main); margin-top: 2px;">StockSense — Inventory Management System</div>
+      </div>
+      <div>
+        <div style="color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; font-weight: 600;">Domain</div>
+        <div style="font-weight: 700; color: var(--text-main); margin-top: 2px;">Web Development & Business Intelligence</div>
+      </div>
+      <div>
+        <div style="color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; font-weight: 600;">Academic Year</div>
+        <div style="font-weight: 700; color: var(--text-main); margin-top: 2px;">{{ now_year }} Final Year Project</div>
+      </div>
+      <div>
+        <div style="color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; font-weight: 600;">Dataset Size</div>
+        <div style="font-weight: 700; color: var(--text-main); margin-top: 2px;">{{ data.total_records }} Records / 12 Features</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

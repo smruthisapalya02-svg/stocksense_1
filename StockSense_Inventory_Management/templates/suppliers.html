@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}Supplier Analysis — StockSense{% endblock %}
+
+{% block header_title %}
+  <i class="fa-solid fa-truck-field"></i> Supplier & Vendor Procurement Analysis
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="header-intro">
+    <h2>Supplier Performance & Spend Intelligence</h2>
+    <p>Track vendor procurement volume, capital spend, gross profit margins, and supply chain dependencies.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('inventory') }}" class="btn btn-secondary">
+      <i class="fa-solid fa-boxes-stacked"></i> View Inventory
+    </a>
+  </div>
+</div>
+
+<!-- ============================================================
+     SUPPLIER KPI METRICS
+     ============================================================ -->
+{% set top_spend_supplier = namespace(name='', amount=0) %}
+{% set top_units_supplier = namespace(name='', units=0) %}
+
+{% for sup, stats in data.supplier_stats.items() %}
+  {% if stats.spend > top_spend_supplier.amount %}
+    {% set top_spend_supplier.name = sup %}
+    {% set top_spend_supplier.amount = stats.spend %}
+  {% endif %}
+  {% if stats.quantity > top_units_supplier.units %}
+    {% set top_units_supplier.name = sup %}
+    {% set top_units_supplier.units = stats.quantity %}
+  {% endif %}
+{% endfor %}
+
+<div class="kpi-grid">
+  <div class="kpi-card primary">
+    <div class="kpi-top">
+      <span class="kpi-label">Active Vendors</span>
+      <div class="kpi-icon"><i class="fa-solid fa-handshake"></i></div>
+    </div>
+    <div class="kpi-value">{{ data.total_suppliers }}</div>
+    <div class="kpi-subtext">Supplying 1,000 product SKUs</div>
+  </div>
+
+  <div class="kpi-card purple">
+    <div class="kpi-top">
+      <span class="kpi-label">Top Spend Vendor</span>
+      <div class="kpi-icon"><i class="fa-solid fa-money-bill-transfer"></i></div>
+    </div>
+    <div class="kpi-value" style="font-size: 20px;">{{ top_spend_supplier.name }}</div>
+    <div class="kpi-subtext">Procurement: <strong>₹{{ "{:,.2f}".format(top_spend_supplier.amount) }}</strong></div>
+  </div>
+
+  <div class="kpi-card info">
+    <div class="kpi-top">
+      <span class="kpi-label">Top Volume Vendor</span>
+      <div class="kpi-icon"><i class="fa-solid fa-truck-ramp-box"></i></div>
+    </div>
+    <div class="kpi-value" style="font-size: 20px;">{{ top_units_supplier.name }}</div>
+    <div class="kpi-subtext">Total Stock: <strong>{{ "{:,}".format(top_units_supplier.units) }} units</strong></div>
+  </div>
+
+  <div class="kpi-card success">
+    <div class="kpi-top">
+      <span class="kpi-label">Average Spend / Vendor</span>
+      <div class="kpi-icon"><i class="fa-solid fa-chart-pie"></i></div>
+    </div>
+    <div class="kpi-value">₹{{ "{:,.2f}".format(data.inventory_value / data.total_suppliers) }}</div>
+    <div class="kpi-subtext">Balanced vendor distribution</div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SUPPLIER CHARTS
+     ============================================================ -->
+<div class="charts-grid-2">
+  <!-- Spend Chart -->
+  <div class="chart-box">
+    <div class="chart-header">
+      <h3><i class="fa-solid fa-chart-bar" style="color: var(--primary);"></i> Procurement Spend by Supplier (₹)</h3>
+    </div>
+    <div class="chart-container">
+      <canvas id="supplierSpendChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Units Contribution Chart -->
+  <div class="chart-box">
+    <div class="chart-header">
+      <h3><i class="fa-solid fa-chart-pie" style="color: var(--success);"></i> Unit Volume Share by Supplier</h3>
+    </div>
+    <div class="chart-container" style="max-height: 280px; display: flex; justify-content: center;">
+      <canvas id="supplierUnitsChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     DETAILED SUPPLIER COMPARISON TABLE
+     ============================================================ -->
+<div class="content-card">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="fa-solid fa-truck-ramp-box" style="color: var(--primary);"></i>
+      Comprehensive Supplier Performance Directory
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Supplier Name</th>
+          <th>SKUs Supplied</th>
+          <th>Total Physical Stock</th>
+          <th>Procurement Spend (₹)</th>
+          <th>Potential Sales (₹)</th>
+          <th>Estimated Profit (₹)</th>
+          <th>Profit Margin (%)</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sup, stats in data.supplier_stats.items() %}
+        {% set margin = ((stats.profit / stats.sales_value) * 100) if stats.sales_value > 0 else 0.0 %}
+        <tr>
+          <td class="fw-bold"><i class="fa-solid fa-building" style="color: var(--text-light); margin-right: 6px;"></i> {{ sup }}</td>
+          <td>{{ stats.count }} products</td>
+          <td><strong>{{ "{:,}".format(stats.quantity) }}</strong> units</td>
+          <td class="font-mono">₹{{ "{:,.2f}".format(stats.spend) }}</td>
+          <td class="font-mono">₹{{ "{:,.2f}".format(stats.sales_value) }}</td>
+          <td class="font-mono fw-bold" style="color: var(--success);">₹{{ "{:,.2f}".format(stats.profit) }}</td>
+          <td>
+            <span class="badge badge-in-stock">
+              {{ "%.1f"|format(margin) }}%
+            </span>
+          </td>
+          <td>
+            <a href="{{ url_for('inventory') }}" class="btn btn-sm btn-secondary" title="View in inventory">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Filter
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const supplierStats = {{ data.supplier_stats | tojson }};
+  const supLabels = Object.keys(supplierStats);
+  const supSpendData = supLabels.map(k => supplierStats[k].spend);
+  const supUnitsData = supLabels.map(k => supplierStats[k].quantity);
+
+  // 1. Supplier Spend Bar Chart
+  const ctxSpend = document.getElementById("supplierSpendChart").getContext("2d");
+  new Chart(ctxSpend, {
+    type: "bar",
+    data: {
+      labels: supLabels,
+      datasets: [{
+        label: "Procurement Spend (₹)",
+        data: supSpendData,
+        backgroundColor: "rgba(37, 99, 235, 0.8)",
+        borderColor: "#2563eb",
+        borderWidth: 1,
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          ticks: {
+            callback: (val) => "₹" + (val / 1000000).toFixed(1) + "M"
+          }
+        }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // 2. Supplier Units Doughnut Chart
+  const palette = [
+    "#2563eb", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899",
+    "#06b6d4", "#f97316", "#14b8a6", "#6366f1", "#84cc16"
+  ];
+  const ctxUnits = document.getElementById("supplierUnitsChart").getContext("2d");
+  new Chart(ctxUnits, {
+    type: "doughnut",
+    data: {
+      labels: supLabels,
+      datasets: [{
+        data: supUnitsData,
+        backgroundColor: palette,
+        borderWidth: 2,
+        borderColor: "#ffffff"
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: "right", labels: { boxWidth: 12, font: { size: 11 } } }
+      }
+    }
+  });
+</script>
+{% endblock %}

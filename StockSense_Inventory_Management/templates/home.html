@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Home Overview — StockSense Inventory System{% endblock %}
+
+{% block header_title %}
+  <i class="fa-solid fa-house"></i> Home Overview & System Hub
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="header-intro">
+    <h2>Enterprise Inventory Management & Intelligence</h2>
+    <p>Real-time analytics, stock auditing, supplier insights, and Power BI integration based on <code>inventory.csv</code>.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('inventory') }}" class="btn btn-primary">
+      <i class="fa-solid fa-boxes-stacked"></i> Manage Inventory
+    </a>
+    <a href="{{ url_for('reports') }}" class="btn btn-secondary">
+      <i class="fa-solid fa-file-arrow-down"></i> View Reports
+    </a>
+  </div>
+</div>
+
+<!-- ============================================================
+     PRIMARY KPI METRICS GRID
+     ============================================================ -->
+<div class="kpi-grid">
+  <!-- Total Products -->
+  <div class="kpi-card primary">
+    <div class="kpi-top">
+      <span class="kpi-label">Unique Products</span>
+      <div class="kpi-icon"><i class="fa-solid fa-cubes"></i></div>
+    </div>
+    <div class="kpi-value">{{ "{:,}".format(data.total_records) }}</div>
+    <div class="kpi-subtext">Across {{ data.total_categories }} categories</div>
+  </div>
+
+  <!-- Total Physical Quantity -->
+  <div class="kpi-card info">
+    <div class="kpi-top">
+      <span class="kpi-label">Total Stock Units</span>
+      <div class="kpi-icon"><i class="fa-solid fa-layer-group"></i></div>
+    </div>
+    <div class="kpi-value">{{ "{:,}".format(data.total_quantity) }}</div>
+    <div class="kpi-subtext">Stored in {{ data.total_warehouses }} warehouse bays</div>
+  </div>
+
+  <!-- Total Inventory Valuation (Cost) -->
+  <div class="kpi-card purple">
+    <div class="kpi-top">
+      <span class="kpi-label">Inventory Cost Value</span>
+      <div class="kpi-icon"><i class="fa-solid fa-coins"></i></div>
+    </div>
+    <div class="kpi-value">₹{{ "{:,.2f}".format(data.inventory_value) }}</div>
+    <div class="kpi-subtext">Total capital tied in stock</div>
+  </div>
+
+  <!-- Potential Sales Value -->
+  <div class="kpi-card success">
+    <div class="kpi-top">
+      <span class="kpi-label">Potential Sales Value</span>
+      <div class="kpi-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+    </div>
+    <div class="kpi-value">₹{{ "{:,.2f}".format(data.sales_value) }}</div>
+    <div class="kpi-subtext">Est. Profit: <strong>₹{{ "{:,.2f}".format(data.profit) }}</strong> ({{ "%.1f"|format(data.profit_margin) }}%)</div>
+  </div>
+
+  <!-- Low Stock Alert -->
+  <div class="kpi-card danger">
+    <div class="kpi-top">
+      <span class="kpi-label">Low Stock Alerts</span>
+      <div class="kpi-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    </div>
+    <div class="kpi-value">{{ data.low_stock_count }}</div>
+    <div class="kpi-subtext">Stock &le; Reorder threshold</div>
+  </div>
+
+  <!-- Active Suppliers -->
+  <div class="kpi-card warning">
+    <div class="kpi-top">
+      <span class="kpi-label">Active Suppliers</span>
+      <div class="kpi-icon"><i class="fa-solid fa-truck-fast"></i></div>
+    </div>
+    <div class="kpi-value">{{ data.total_suppliers }}</div>
+    <div class="kpi-subtext">Verified supply vendors</div>
+  </div>
+</div>
+
+<!-- ============================================================
+     QUICK NAVIGATION CARDS
+     ============================================================ -->
+<div class="charts-grid-3" style="margin-bottom: 24px;">
+  <div class="content-card" style="margin-bottom: 0;">
+    <div class="card-body" style="display: flex; gap: 16px; align-items: center;">
+      <div style="width: 48px; height: 48px; border-radius: 10px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 22px;">
+        <i class="fa-solid fa-dolly"></i>
+      </div>
+      <div style="flex: 1;">
+        <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 2px;">Inventory CRUD</h4>
+        <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 8px;">Search, add, update, delete products & adjust stock.</p>
+        <a href="{{ url_for('inventory') }}" class="btn btn-sm btn-secondary">Open Table &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-card" style="margin-bottom: 0;">
+    <div class="card-body" style="display: flex; gap: 16px; align-items: center;">
+      <div style="width: 48px; height: 48px; border-radius: 10px; background: #f5f3ff; color: #8b5cf6; display: flex; align-items: center; justify-content: center; font-size: 22px;">
+        <i class="fa-solid fa-chart-pie"></i>
+      </div>
+      <div style="flex: 1;">
+        <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 2px;">Visual Analytics</h4>
+        <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 8px;">Category trends, profit metrics & warehouse capacity.</p>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-secondary">View Charts &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-card" style="margin-bottom: 0;">
+    <div class="card-body" style="display: flex; gap: 16px; align-items: center;">
+      <div style="width: 48px; height: 48px; border-radius: 10px; background: #ecfdf5; color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 22px;">
+        <i class="fa-solid fa-file-shield"></i>
+      </div>
+      <div style="flex: 1;">
+        <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 2px;">Power BI Integration</h4>
+        <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 8px;">Embedded interactive report from Power BI service.</p>
+        <a href="{{ url_for('powerbi') }}" class="btn btn-sm btn-secondary">Launch BI &rarr;</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     URGENT ACTION: CRITICAL LOW-STOCK HIGHLIGHTS
+     ============================================================ -->
+<div class="content-card">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="fa-solid fa-triangle-exclamation" style="color: var(--danger);"></i>
+      Critical Low-Stock Items (Action Required)
+    </div>
+    <a href="{{ url_for('reorder_expiry') }}" class="btn btn-sm btn-secondary">
+      View All {{ data.low_stock_count }} Reorder Items &rarr;
+    </a>
+  </div>
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Product ID</th>
+          <th>Product Name</th>
+          <th>Category</th>
+          <th>Supplier</th>
+          <th>Current Stock</th>
+          <th>Reorder Level</th>
+          <th>Location</th>
+          <th>Unit Price</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in data.low_stock_items[:6] %}
+        <tr>
+          <td class="font-mono fw-bold">{{ item.Product_ID }}</td>
+          <td class="fw-bold">{{ item.Product_Name }}</td>
+          <td><span class="badge badge-info-pill">{{ item.Category }}</span></td>
+          <td>{{ item.Supplier }}</td>
+          <td>
+            <span class="badge badge-danger-pill" style="font-size: 13px;">
+              <i class="fa-solid fa-arrow-down"></i> {{ item.Quantity }} units
+            </span>
+          </td>
+          <td>{{ item.Reorder_Level }} units</td>
+          <td>📍 {{ item.Warehouse_Location }}</td>
+          <td>₹{{ "{:,.2f}".format(item.Unit_Price) }}</td>
+          <td>
+            <a href="{{ url_for('inventory') }}" class="btn btn-sm btn-primary">
+              <i class="fa-solid fa-plus"></i> Restock
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

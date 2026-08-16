@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Executive Reports — StockSense{% endblock %}
+
+{% block header_title %}
+  <i class="fa-solid fa-file-invoice"></i> Executive Inventory & Financial Reports
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="header-intro">
+    <h2>Official Inventory Audit & Valuation Report</h2>
+    <p>Comprehensive executive report compiled directly from <code>inventory.csv</code>. Ready for academic grading and presentation.</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-secondary" onclick="window.print()">
+      <i class="fa-solid fa-print"></i> Print Official Report
+    </button>
+    <a href="{{ url_for('inventory') }}" class="btn btn-primary">
+      <i class="fa-solid fa-table"></i> View Live Dataset
+    </a>
+  </div>
+</div>
+
+<!-- ============================================================
+     EXECUTIVE SUMMARY CARD
+     ============================================================ -->
+<div class="content-card">
+  <div class="card-header" style="background-color: #f8fafc;">
+    <div class="card-title">
+      <i class="fa-solid fa-clipboard-check" style="color: var(--primary);"></i>
+      Executive Audit Snapshot (Generated: {{ now_year }})
+    </div>
+    <span class="badge badge-info-pill">Status: Certified Complete</span>
+  </div>
+  <div class="card-body">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+      <div>
+        <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Total SKUs Audited</div>
+        <div style="font-size: 22px; font-weight: 700; color: var(--text-main);">{{ "{:,}".format(data.total_records) }} items</div>
+      </div>
+      <div>
+        <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Total Warehouse Units</div>
+        <div style="font-size: 22px; font-weight: 700; color: var(--primary);">{{ "{:,}".format(data.total_quantity) }} units</div>
+      </div>
+      <div>
+        <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Total Cost Valuation</div>
+        <div style="font-size: 22px; font-weight: 700; color: var(--purple);">₹{{ "{:,.2f}".format(data.inventory_value) }}</div>
+      </div>
+      <div>
+        <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Projected Gross Revenue</div>
+        <div style="font-size: 22px; font-weight: 700; color: var(--info);">₹{{ "{:,.2f}".format(data.sales_value) }}</div>
+      </div>
+      <div>
+        <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Net Projected Profit</div>
+        <div style="font-size: 22px; font-weight: 700; color: var(--success);">₹{{ "{:,.2f}".format(data.profit) }}</div>
+      </div>
+      <div>
+        <div style="font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Overall Gross Margin</div>
+        <div style="font-size: 22px; font-weight: 700; color: var(--success);">{{ "%.2f"|format(data.profit_margin) }}%</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     REPORT SECTION 1: CATEGORY CONSOLIDATION
+     ============================================================ -->
+<div class="content-card">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="fa-solid fa-shapes" style="color: var(--primary);"></i>
+      1. Category Consolidation & Valuation Summary
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Category Name</th>
+          <th>Product SKUs</th>
+          <th>Physical Units</th>
+          <th>Cost Valuation (₹)</th>
+          <th>Potential Sales (₹)</th>
+          <th>Gross Margin (₹)</th>
+          <th>Profit Margin (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cat, stats in data.category_stats.items() %}
+        {% set margin = ((stats.profit / stats.sales_value) * 100) if stats.sales_value > 0 else 0.0 %}
+        <tr>
+          <td class="fw-bold">{{ cat }}</td>
+          <td>{{ stats.count }}</td>
+          <td>{{ "{:,}".format(stats.quantity) }}</td>
+          <td class="font-mono">₹{{ "{:,.2f}".format(stats.cost_value) }}</td>
+          <td class="font-mono">₹{{ "{:,.2f}".format(stats.sales_value) }}</td>
+          <td class="font-mono fw-bold" style="color: var(--success);">₹{{ "{:,.2f}".format(stats.profit) }}</td>
+          <td><span class="badge badge-in-stock">{{ "%.1f"|format(margin) }}%</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================================
+     REPORT SECTION 2: TOP 10 VALUED PRODUCTS IN WAREHOUSE
+     ============================================================ -->
+{% set sorted_by_val = data.rows | sort(attribute='Quantity', reverse=true) %}
+<div class="content-card">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="fa-solid fa-gem" style="color: var(--purple);"></i>
+      2. Top High-Volume Inventory Assets
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Product ID</th>
+          <th>Product Name</th>
+          <th>Category</th>
+          <th>Supplier</th>
+          <th>Quantity</th>
+          <th>Unit Cost (₹)</th>
+          <th>Selling Price (₹)</th>
+          <th>Warehouse Bay</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in sorted_by_val[:10] %}
+        <tr>
+          <td class="font-mono fw-bold">{{ row.Product_ID }}</td>
+          <td class="fw-bold">{{ row.Product_Name }}</td>
+          <td><span class="badge badge-info-pill">{{ row.Category }}</span></td>
+          <td>{{ row.Supplier }}</td>
+          <td><strong>{{ row.Quantity }}</strong> units</td>
+          <td>₹{{ "{:,.2f}".format(row.Unit_Price|float) }}</td>
+          <td>₹{{ "{:,.2f}".format(row.Selling_Price|float) }}</td>
+          <td>📍 Bay {{ row.Warehouse_Location }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

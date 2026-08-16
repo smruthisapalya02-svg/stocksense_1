@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics Dashboard — StockSense{% endblock %}
+
+{% block header_title %}
+  <i class="fa-solid fa-chart-line"></i> Analytics & Business Intelligence Dashboard
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="header-intro">
+    <h2>Inventory Performance & Valuation Analytics</h2>
+    <p>Real-time visual breakdown of stock capital, gross margins, category distributions, and inventory health.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{{ url_for('reports') }}" class="btn btn-secondary">
+      <i class="fa-solid fa-file-pdf"></i> Export Summary
+    </a>
+    <a href="{{ url_for('powerbi') }}" class="btn btn-primary">
+      <i class="fa-solid fa-chart-pie"></i> Power BI View
+    </a>
+  </div>
+</div>
+
+<!-- ============================================================
+     FINANCIAL & STOCK KPI METRICS
+     ============================================================ -->
+<div class="kpi-grid">
+  <div class="kpi-card purple">
+    <div class="kpi-top">
+      <span class="kpi-label">Capital Investment</span>
+      <div class="kpi-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+    </div>
+    <div class="kpi-value">₹{{ "{:,.2f}".format(data.inventory_value) }}</div>
+    <div class="kpi-subtext">Total cost tied up in stock</div>
+  </div>
+
+  <div class="kpi-card primary">
+    <div class="kpi-top">
+      <span class="kpi-label">Potential Revenue</span>
+      <div class="kpi-icon"><i class="fa-solid fa-receipt"></i></div>
+    </div>
+    <div class="kpi-value">₹{{ "{:,.2f}".format(data.sales_value) }}</div>
+    <div class="kpi-subtext">Estimated selling value</div>
+  </div>
+
+  <div class="kpi-card success">
+    <div class="kpi-top">
+      <span class="kpi-label">Projected Gross Profit</span>
+      <div class="kpi-icon"><i class="fa-solid fa-money-bill-trend-up"></i></div>
+    </div>
+    <div class="kpi-value">₹{{ "{:,.2f}".format(data.profit) }}</div>
+    <div class="kpi-subtext">Overall Margin: <strong>{{ "%.2f"|format(data.profit_margin) }}%</strong></div>
+  </div>
+
+  <div class="kpi-card warning">
+    <div class="kpi-top">
+      <span class="kpi-label">Stock Health Ratio</span>
+      <div class="kpi-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+    </div>
+    <div class="kpi-value">{{ data.in_stock_count }} <span style="font-size: 15px; color: var(--text-muted);">/ {{ data.total_records }}</span></div>
+    <div class="kpi-subtext"><span style="color: var(--danger); font-weight: 600;">{{ data.low_stock_count }} items</span> at or below reorder level</div>
+  </div>
+</div>
+
+<!-- ============================================================
+     INTERACTIVE ANALYTICAL CHARTS (CHART.JS)
+     ============================================================ -->
+<div class="charts-grid-2">
+  <!-- Chart 1: Category Valuation & Profit -->
+  <div class="chart-box">
+    <div class="chart-header">
+      <h3><i class="fa-solid fa-chart-column" style="color: var(--primary);"></i> Category-wise Capital vs Projected Profit</h3>
+    </div>
+    <div class="chart-container">
+      <canvas id="categoryValueChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Chart 2: Stock Health Distribution -->
+  <div class="chart-box">
+    <div class="chart-header">
+      <h3><i class="fa-solid fa-chart-pie" style="color: var(--warning);"></i> Inventory Health & Stock Status</h3>
+    </div>
+    <div class="chart-container" style="max-height: 280px; display: flex; justify-content: center;">
+      <canvas id="stockHealthChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="charts-grid-2">
+  <!-- Chart 3: Stock Quantity Distribution by Category -->
+  <div class="chart-box">
+    <div class="chart-header">
+      <h3><i class="fa-solid fa-cubes-stacked" style="color: var(--info);"></i> Physical Units in Stock by Category</h3>
+    </div>
+    <div class="chart-container">
+      <canvas id="categoryUnitsChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Chart 4: Warehouse Allocation -->
+  <div class="chart-box">
+    <div class="chart-header">
+      <h3><i class="fa-solid fa-warehouse" style="color: var(--purple);"></i> Top Warehouse Location Allocations (Cost ₹)</h3>
+    </div>
+    <div class="chart-container">
+      <canvas id="warehouseAllocationChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     CATEGORY PERFORMANCE SUMMARY TABLE
+     ============================================================ -->
+<div class="content-card">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="fa-solid fa-table-list" style="color: var(--primary);"></i>
+      Category-wise Financial Performance Breakdown
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Product Count</th>
+          <th>Physical Units</th>
+          <th>Inventory Cost (₹)</th>
+          <th>Potential Sales (₹)</th>
+          <th>Gross Profit (₹)</th>
+          <th>Profit Margin (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cat, stats in data.category_stats.items() %}
+        {% set margin = ((stats.profit / stats.sales_value) * 100) if stats.sales_value > 0 else 0.0 %}
+        <tr>
+          <td class="fw-bold"><span class="badge badge-info-pill" style="font-size: 13px;">{{ cat }}</span></td>
+          <td>{{ stats.count }} products</td>
+          <td>{{ "{:,}".format(stats.quantity) }} units</td>
+          <td class="font-mono">₹{{ "{:,.2f}".format(stats.cost_value) }}</td>
+          <td class="font-mono">₹{{ "{:,.2f}".format(stats.sales_value) }}</td>
+          <td class="font-mono fw-bold" style="color: var(--success);">₹{{ "{:,.2f}".format(stats.profit) }}</td>
+          <td>
+            <span class="badge badge-in-stock" style="font-weight: 700;">
+              {{ "%.1f"|format(margin) }}%
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Prepare JSON Data for Chart.js
+  const categoryStats = {{ data.category_stats | tojson }};
+  const warehouseStats = {{ data.warehouse_stats | tojson }};
+  const inStockCount = {{ data.in_stock_count }};
+  const lowStockCount = {{ data.low_stock_count }};
+
+  const catLabels = Object.keys(categoryStats);
+  const catCostData = catLabels.map(k => categoryStats[k].cost_value);
+  const catProfitData = catLabels.map(k => categoryStats[k].profit);
+  const catUnitsData = catLabels.map(k => categoryStats[k].quantity);
+
+  // 1. Category Value & Profit Chart
+  const ctxVal = document.getElementById("categoryValueChart").getContext("2d");
+  new Chart(ctxVal, {
+    type: "bar",
+    data: {
+      labels: catLabels,
+      datasets: [
+        {
+          label: "Inventory Cost (₹)",
+          data: catCostData,
+          backgroundColor: "rgba(37, 99, 235, 0.75)",
+          borderColor: "#2563eb",
+          borderWidth: 1,
+          borderRadius: 4,
+        },
+        {
+          label: "Projected Profit (₹)",
+          data: catProfitData,
+          backgroundColor: "rgba(16, 185, 129, 0.75)",
+          borderColor: "#10b981",
+          borderWidth: 1,
+          borderRadius: 4,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            callback: (val) => "₹" + (val / 1000000).toFixed(1) + "M"
+          }
+        }
+      },
+      plugins: {
+        legend: { position: "top" }
+      }
+    }
+  });
+
+  // 2. Stock Health Chart (Doughnut)
+  const ctxHealth = document.getElementById("stockHealthChart").getContext("2d");
+  new Chart(ctxHealth, {
+    type: "doughnut",
+    data: {
+      labels: ["In Stock (Healthy)", "Low Stock (Reorder Needed)"],
+      datasets: [{
+        data: [inStockCount, lowStockCount],
+        backgroundColor: ["#10b981", "#ef4444"],
+        borderWidth: 2,
+        borderColor: "#ffffff"
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: "bottom" }
+      }
+    }
+  });
+
+  // 3. Category Units (Bar)
+  const ctxUnits = document.getElementById("categoryUnitsChart").getContext("2d");
+  new Chart(ctxUnits, {
+    type: "bar",
+    data: {
+      labels: catLabels,
+      datasets: [{
+        label: "Total Units in Stock",
+        data: catUnitsData,
+        backgroundColor: "rgba(14, 165, 233, 0.75)",
+        borderColor: "#0ea5e9",
+        borderWidth: 1,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // 4. Warehouse Allocation (Horizontal Bar)
+  const whLabels = Object.keys(warehouseStats).slice(0, 8);
+  const whValues = whLabels.map(k => warehouseStats[k].value);
+  const ctxWh = document.getElementById("warehouseAllocationChart").getContext("2d");
+  new Chart(ctxWh, {
+    type: "bar",
+    indexAxis: "y",
+    data: {
+      labels: whLabels.map(l => "Bay " + l),
+      datasets: [{
+        label: "Stock Value (₹)",
+        data: whValues,
+        backgroundColor: "rgba(139, 92, 246, 0.75)",
+        borderColor: "#8b5cf6",
+        borderWidth: 1,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: {
+          ticks: { callback: (val) => "₹" + (val / 1000000).toFixed(1) + "M" }
+        }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+</script>
+{% endblock %}
